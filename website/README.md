@@ -1,6 +1,6 @@
 # OHS Labs website
 
-The micro-site for OHS Labs: small experiments extending FHIR and applying AI that
+The micro-site for OHS Labs: small experiments building with OHS and applying AI that
 could become future Open Health Stack features. It lives in the `website/` folder of
 [ohs-labs](https://github.com/ohs-foundation/ohs-labs), next to the
 experiments themselves. Each experiment gets one markdown file in

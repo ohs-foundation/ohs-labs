@@ -1,6 +1,6 @@
 # OHS Labs
 
-Experiments extending FHIR and applying AI that could become future Open Health
+Experiments building with OHS and applying AI that could become future Open Health
 Stack (OHS) features or capabilities.
 
 ## The Labs website

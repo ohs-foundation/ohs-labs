@@ -9,7 +9,7 @@
 
   /* ---------- hero: rotating word and tiles that drift with the cursor ---------- */
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const words = ['extending FHIR', 'Rust FHIR pipelines', 'agentic coding', 'browser analytics', 'on-device models', 'FHIR + MCP'];
+  const words = ['building with OHS', 'Rust FHIR pipelines', 'agentic coding', 'browser analytics', 'on-device models', 'FHIR + MCP'];
   const rot = document.getElementById('rot');
   if (rot) {
     rot.textContent = words[0];
