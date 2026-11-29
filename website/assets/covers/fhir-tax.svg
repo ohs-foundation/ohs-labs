@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 388 190" role="img" aria-label="Agentic coding evaluation on the OHS stack">
+  <style>
+    :root, svg {
+      --found: #2D86C4; --found-fill: #E3F1FA;
+      --player: #5A44C4; --player-fill: #EDEAF9;
+      --ai: #D97706; --ai-ink: #B45309; --ai-fill: #FEF3C7;
+      --store: #6B7785; --store-top: #8A96A4;
+      --paper: #FFFFFF; --ink: #162325; --muted: #526367; --line: #8A979B;
+    }
+    .grp { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .75; }
+    .grp-t { font: 600 9px "IBM Plex Mono", ui-monospace, monospace; fill: var(--muted); text-anchor: middle; letter-spacing: .05em; }
+    .b-ai { fill: var(--ai-fill); stroke: var(--ai); stroke-width: 1.6; }
+    .b-pl { fill: var(--player-fill); stroke: var(--player); stroke-width: 1.6; }
+    .b-fn { fill: var(--found-fill); stroke: var(--found); stroke-width: 1.6; }
+    .t-ai { font: 600 12px Inter, "Hanken Grotesk", system-ui, sans-serif; fill: var(--ai-ink); text-anchor: middle; }
+    .t-pl { font: 600 12px Inter, "Hanken Grotesk", system-ui, sans-serif; fill: var(--player); text-anchor: middle; }
+    .t-fn { font: 600 11.5px Inter, "Hanken Grotesk", system-ui, sans-serif; fill: var(--found); text-anchor: middle; }
+    .sub { font: 400 10px Inter, "Hanken Grotesk", system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
+    .lbl { font: 600 11.5px Inter, "Hanken Grotesk", system-ui, sans-serif; fill: var(--ink); text-anchor: middle; }
+    .cap { font: 400 10.5px "IBM Plex Mono", ui-monospace, monospace; fill: var(--muted); text-anchor: middle; }
+    .flow { fill: none; stroke: var(--line); stroke-width: 1.7; }
+    .cyl { fill: var(--store); }
+    .cyl-t { fill: var(--store-top); }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0.8 L 10 5 L 0 9.2 z" fill="var(--line)"/>
+    </marker>
+  </defs>
+
+  <!-- Agent -->
+  <rect class="grp" x="8" y="22" width="84" height="132" rx="10"/>
+  <text class="grp-t" x="50" y="37">AGENT</text>
+  <rect class="b-ai" x="15" y="45" width="70" height="44" rx="8"/>
+  <text class="t-ai" x="50" y="65">Agent</text>
+  <text class="sub" x="50" y="80">prompt</text>
+  <rect class="b-pl" x="15" y="97" width="70" height="47" rx="8"/>
+  <text class="t-pl" x="50" y="117">+ Skills</text>
+  <text class="sub" x="50" y="133">OHS docs</text>
+
+  <path class="flow" d="M 95 88 L 126 88" marker-end="url(#ah)"/>
+  <text class="sub" x="110" y="79">builds</text>
+
+  <!-- ANC app -->
+  <rect class="grp" x="130" y="18" width="142" height="138" rx="10"/>
+  <text class="grp-t" x="201" y="33">ANC APP</text>
+  <rect class="b-fn" x="139" y="42" width="124" height="31" rx="7"/>
+  <text class="t-fn" x="201" y="61">Kotlin FHIR Models</text>
+  <rect class="b-fn" x="139" y="79" width="124" height="31" rx="7"/>
+  <text class="t-fn" x="201" y="98">Kotlin FHIR Engine</text>
+  <rect class="b-fn" x="139" y="116" width="124" height="31" rx="7"/>
+  <text class="t-fn" x="201" y="135">Data Capture</text>
+
+  <path class="flow" d="M 275 88 L 310 88" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text class="sub" x="292" y="79">sync</text>
+
+  <!-- FHIR server cylinder -->
+  <g transform="translate(316,52)">
+    <ellipse cx="28" cy="0" rx="28" ry="8" class="cyl-t"/>
+    <path d="M 0 0 v 12 a 28 8 0 0 0 56 0 v -12 z" class="cyl"/>
+    <ellipse cx="28" cy="18" rx="28" ry="8" class="cyl-t"/>
+    <path d="M 0 18 v 12 a 28 8 0 0 0 56 0 v -12 z" class="cyl"/>
+    <ellipse cx="28" cy="36" rx="28" ry="8" class="cyl-t"/>
+    <path d="M 0 36 v 12 a 28 8 0 0 0 56 0 v -12 z" class="cyl"/>
+  </g>
+  <text class="lbl" x="344" y="124">FHIR server</text>
+  <text class="sub" x="344" y="139">R4 REST</text>
+
+  <text class="cap" x="194" y="177">4 conditions · 6 models · 10 checks</text>
+</svg>

@@ -9,7 +9,7 @@ summary: >
 stat: { value: "~12×", label: fewer tokens per patient record }
 tags: [Gemma 4 E2B, LiteRT-LM, SQL-on-FHIR, KMP]
 byline: Experiment 1 · emulator results
-cover: { from: "#0B6F8A", to: "#07858A", pattern: dots }
+cover: { from: "#0C87A7", to: "#2FC2B5", image: "assets/covers/slm-on-device.svg" }
 links:
   - { label: fhir-slm-on-device on GitHub, url: "https://github.com/ohs-foundation/ohs-labs/tree/main/fhir-slm-on-device", primary: true }
   - { label: Tokempic, url: "https://github.com/recodelabs/tokempic" }
@@ -26,9 +26,9 @@ charts:
       - { label: 10 visits, sub: 166 FHIR resources }
       - { label: 51 visits, sub: 703 FHIR resources }
     series:
-      - { name: Raw FHIR JSON, color: "#B7C2C4", values: [25486, 90741, 380033] }
+      - { name: Raw FHIR JSON, color: "#6B7C80", values: [25486, 90741, 380033] }
       - { name: Tokempic, color: "#0C87A7", values: [2116, 7108, 29857] }
-    line: { value: 4096, label: "4,096-token context", legend: "Gemma 4 E2B default context (4,096 tokens)", color: "#4F3F83" }
+    line: { value: 4096, label: "4,096-token context", legend: "Gemma 4 E2B default context (4,096 tokens)", color: "#5A44C4" }
     note: >
       Log scale. Emulator on CPU; times will be faster on a real phone, token
       counts are the same on any device. Memory grows with context: about

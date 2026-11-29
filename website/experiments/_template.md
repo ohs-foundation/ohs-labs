@@ -19,7 +19,7 @@ featured: false
 summary: >
   What question this experiment answers, and the headline result if there is one.
 
-# Big number on the card art. Optional: defaults to the stage name.
+# Big number on the card. Optional: defaults to the stage name.
 stat:
   value: "3x"
   label: what the number means
@@ -29,12 +29,11 @@ authors: [First Last]
 date: 2026-01-31          # optional, YYYY-MM-DD
 byline: ""                # optional, overrides "authors · date"
 
-# Card and overlay art. pattern: bars | dots | tiles.
-# Or set image: to a path under assets/ (e.g. assets/my-exp/cover.png).
+# Flat schematic SVG diagram matching docs.ohs.foundation (e.g. assets/covers/my-exp.svg).
+# from/to set the subtle overlay tint and the card fallback when image is empty.
 cover:
-  from: "#07585C"
-  to: "#4F3F83"
-  pattern: tiles
+  from: "#07858A"
+  to: "#7262B7"
   image: ""
 
 # Optional video, shown at the top of the overlay:
@@ -64,16 +63,16 @@ charts:
       - { label: Before, sub: optional second line }
       - { label: After }
     series:
-      - { name: Baseline, color: "#B7C2C4", values: [120, 100] }
-      - { name: With OHS, color: "#07585C", values: [60, 30] }
+      - { name: Baseline, color: "#5C6A6C", values: [120, 100] }
+      - { name: With OHS, color: "#2FC2B5", values: [60, 30] }
     note: Where the numbers come from, with a [link](https://github.com/ohs-foundation/ohs-labs).
   # A grouped-bars example (several metrics get a toggle):
   # - id: results
   #   type: grouped-bars
   #   groups: [Model A, Model B]
   #   series:
-  #     - { name: Without, color: "#B7C2C4" }
-  #     - { name: With, color: "#07585C" }
+  #     - { name: Without, color: "#5C6A6C" }
+  #     - { name: With, color: "#2FC2B5" }
   #   metrics:
   #     - { id: score, label: Score, format: "{v}/10", max: 10, highlight: 10, values: [[4, 10], [5, 10]] }
   #     - { id: cost, label: Cost, format: "${v2}", values: [[0.2, 0.5], [0.3, 0.6]] }

@@ -3,17 +3,31 @@
   const DATA = JSON.parse(document.getElementById('labs-data').textContent);
   const EXPS = DATA.experiments;
   const STAGE = Object.fromEntries(DATA.stages.map(s => [s.id, s]));
-  const C = { ink: '#162325', muted: '#4D5B5E', faint: '#8a9799', tealDeep: '#07585C', purple: '#4F3F83' };
+  const C = { ink: '#162325', muted: '#4D5B5E', faint: '#6D7E82', grid: '#E1EAE8', done: '#07858A', purple: '#5A44C4' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* ---------- hero mosaic ---------- */
-  const palette = ['#7262B7', '#0C87A7', '#7666b2', '#4F3F83', '#07858A', '#9fe7e3'];
-  const m = document.getElementById('mosaic');
-  for (let i = 0; i < 36; i++) {
-    const s = document.createElement('span');
-    s.style.background = palette[(i * 7 + (i >> 2)) % palette.length];
-    s.style.animationDelay = ((i % 6) * 0.35 + Math.floor(i / 6) * 0.22).toFixed(2) + 's';
-    m.appendChild(s);
+
+  /* ---------- hero: rotating word and tiles that drift with the cursor ---------- */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const words = ['extending FHIR', 'Rust FHIR pipelines', 'agentic coding', 'browser analytics', 'on-device models', 'FHIR + MCP'];
+  const rot = document.getElementById('rot');
+  if (rot) {
+    rot.textContent = words[0];
+    if (!calm) {
+      let wi = 0;
+      setInterval(() => {
+        rot.classList.add('out');
+        setTimeout(() => { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); }, 300);
+      }, 2400);
+    }
+  }
+  const hero = document.getElementById('top');
+  if (hero && !calm) {
+    hero.addEventListener('pointermove', ev => {
+      const r = hero.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+      hero.querySelectorAll('.t').forEach(t => { const d = +t.dataset.depth; t.style.transform = `translate(${x * d}px, ${y * d}px)`; });
+    });
+    hero.addEventListener('pointerleave', () => hero.querySelectorAll('.t').forEach(t => t.style.transform = ''));
   }
 
   /* ---------- stage filters ---------- */
@@ -26,9 +40,13 @@
     let shown = 0;
     grid.querySelectorAll('.card').forEach(c => { const on = f === 'all' || c.dataset.s === f; c.style.display = on ? '' : 'none'; shown += on; });
     if (!shown) {
-      empty.innerHTML = `<b>Nothing is ${esc(STAGE[f].label.toLowerCase())} yet.</b><br/>${esc(STAGE[f].desc)}`;
+      empty.innerHTML = `<b>Nothing ${f === 'graduated' ? 'has graduated' : 'is ' + esc(STAGE[f].label.toLowerCase())} yet.</b><br/>${esc(STAGE[f].desc)}`;
       grid.appendChild(empty);
     } else empty.remove();
+  }));
+  document.querySelectorAll('.step[data-jump]').forEach(st => st.addEventListener('click', () => {
+    const btn = document.querySelector(`.chip[data-f="${st.dataset.jump}"]`);
+    if (btn) btn.click();
   }));
 
   /* ---------- overlay ---------- */
@@ -39,26 +57,23 @@
     const e = EXPS.find(x => x.slug === slug);
     if (!e) return close(true);
     lastFocus = document.activeElement;
-    const card = grid.querySelector(`.card[data-id="${slug}"] .card-art`);
-    const art = card ? [...card.children].filter(n => !n.classList.contains('stat')).map(n => n.outerHTML).join('') : '';
     const inv = e.involve || {};
     const proposal = e.stage === 'proposal';
     panel.innerHTML = `
-      <div class="panel-hero">${art}
-        <div class="panel-top"><span class="badge st-${e.stage}">${esc(STAGE[e.stage].label)}</span><button class="x" data-close aria-label="Close">×</button></div>
+      <div class="panel-hero" style="${esc(e.style || '')}">
+        <div class="panel-top"><span class="stage st-${e.stage}">${esc(STAGE[e.stage].label)}</span><button class="x" data-close aria-label="Close">×</button></div>
         <h2 id="ov-title">${esc(e.title)}</h2>
         <p>${esc(e.summary)}</p>
         ${e.byline ? `<div class="byline">${esc(e.byline)}</div>` : ''}
       </div>
       <div class="panel-body">
-        <div class="linkbar">${(e.links || []).map(l => `<a class="btn ${l.primary ? 'btn-primary' : 'btn-outline'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>
+        <div class="linkbar">${(e.links || []).map(l => `<a class="pill pill-sm ${l.primary ? 'pill-cream' : 'pill-ghost'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>
         ${document.getElementById('body-' + slug).innerHTML}
         <div class="cta-block">
-          <div><h3>${esc(inv.title || (proposal ? 'Want to run this one?' : 'Rerun it, extend it, argue with it'))}</h3><p>${esc(inv.text || (proposal ? "Tell us on Discord or open an issue in ohs-labs. We'll help you set it up." : 'Try a new model or condition, or bring a related question to the next community call.'))}</p></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="https://discord.gg/sfgUU7AHZT" target="_blank" rel="noopener">Join Discord ↗</a><a class="btn btn-outline" href="https://github.com/ohs-foundation/ohs-labs" target="_blank" rel="noopener">ohs-labs repo ↗</a></div>
+          <div><h3>${esc(inv.title || (proposal ? 'Want to run this one?' : 'Rerun it, extend it, argue with it'))}</h3><p>${esc(inv.text || (proposal ? "Tell us on Discord or open an issue in ohs-labs. We'll help you set it up." : 'Try a new setup, FHIR server, or model, or bring a related question to the next community call.'))}</p></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pill pill-sm pill-cream" href="https://discord.gg/sfgUU7AHZT" target="_blank" rel="noopener">Join Discord</a><a class="pill pill-sm pill-ghost" href="https://github.com/ohs-foundation/ohs-labs" target="_blank" rel="noopener">ohs-labs on GitHub</a></div>
         </div>
       </div>`;
-    panel.querySelector('.panel-hero svg')?.classList.add('bg');
     ov.classList.add('open');
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => { ov.classList.add('show'); panel.scrollTop = 0; panel.querySelector('.x').focus(); });
@@ -104,7 +119,7 @@
       const max = mt.max || Math.max(...mt.values.flat()) * 1.1;
       const H = top + groups.length * rowH + 14, span = W - left - right;
       let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(mt.label)}">`;
-      for (let k = 0; k <= 5; k++) { const t = max * k / 5, x = left + span * k / 5; s += `<line x1="${x}" x2="${x}" y1="${top}" y2="${H - 16}" stroke="#EEF2F3"/><text x="${x}" y="${H - 2}" font-size="10.5" fill="${C.faint}" text-anchor="middle">${+t.toFixed(2)}</text>`; }
+      for (let k = 0; k <= 5; k++) { const t = max * k / 5, x = left + span * k / 5; s += `<line x1="${x}" x2="${x}" y1="${top}" y2="${H - 16}" stroke="${C.grid}"/><text x="${x}" y="${H - 2}" font-size="10.5" fill="${C.faint}" text-anchor="middle">${+t.toFixed(2)}</text>`; }
       groups.forEach((g, i) => {
         const y0 = top + i * rowH + 4;
         s += `<text x="0" y="${y0 + (n * (barH + gap)) / 2 + 4}" font-size="13" font-weight="600" fill="${C.ink}">${esc(g)}</text>`;
@@ -133,7 +148,7 @@
     const gw = (W - left - right) / cats.length, bw = Math.min(56, (gw - 30) / ser.length - 6);
     let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
     const ticks = c.log ? Array.from({ length: Math.round(Math.log10(hi / lo)) }, (_, k) => lo * Math.pow(10, k)) : [0, .25, .5, .75, 1].map(f => Math.round(hi * f));
-    ticks.forEach(t => s += `<line x1="${left}" x2="${W - right}" y1="${y(t)}" y2="${y(t)}" stroke="#EEF2F3"/><text x="${left - 8}" y="${y(t) + 4}" font-size="11" fill="${C.faint}" text-anchor="end">${t.toLocaleString('en-US')}</text>`);
+    ticks.forEach(t => s += `<line x1="${left}" x2="${W - right}" y1="${y(t)}" y2="${y(t)}" stroke="${C.grid}"/><text x="${left - 8}" y="${y(t) + 4}" font-size="11" fill="${C.faint}" text-anchor="end">${t.toLocaleString('en-US')}</text>`);
     cats.forEach((cat, i) => {
       const cx = left + gw * i + gw / 2, x0 = cx - (ser.length * (bw + 8) - 8) / 2;
       ser.forEach((se, j) => {
@@ -147,7 +162,7 @@
     const items = ser.map(se => [se.name, se.color]);
     if (c.line) {
       const col = c.line.color || C.purple;
-      s += `<line x1="${left}" x2="${W - right}" y1="${y(c.line.value)}" y2="${y(c.line.value)}" stroke="${esc(col)}" stroke-dasharray="6 5" stroke-width="2"/><text x="${left + 6}" y="${y(c.line.value) - 6}" font-size="11" font-weight="700" fill="${esc(col)}">${esc(c.line.label || '')}</text>`;
+      s += `<line x1="${left}" x2="${W - right}" y1="${y(c.line.value)}" y2="${y(c.line.value)}" stroke="${esc(col)}" stroke-dasharray="6 5" stroke-width="2"/><text x="${left + 6}" y="${y(c.line.value) - 6}" font-size="11" font-weight="700" fill="${esc(col)}" style="paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round">${esc(c.line.label || '')}</text>`;
       items.push([c.line.legend || c.line.label, col]);
     }
     el.innerHTML = s + '</svg>' + legend(items) + note(c);
@@ -159,7 +174,7 @@
     const tmax = Math.max(...time), nTicks = ticks ? (ticks.max || 10) : 0;
     el.innerHTML = (c.note ? `<p style="margin-top:0">${c.note}</p>` : '') + '<div class="replay">' + src.series.map((se, j) =>
       `<div class="lane"><span><b>${esc(se.name)}</b></span><div class="track"><div class="fill" style="background:${esc(se.color)}"></div></div><div class="checks">${'<span></span>'.repeat(nTicks)}</div></div>`).join('') +
-      `<div class="note">Scroll here to start the replay.</div></div><div style="margin-top:14px"><button class="btn btn-outline">↻ Replay</button></div>`;
+      `<div class="note">Scroll here to start the replay.</div></div><div style="margin-top:14px"><button class="pill pill-sm pill-ghost">↻ Replay</button></div>`;
     const fills = el.querySelectorAll('.fill'), checks = el.querySelectorAll('.checks'), msg = el.querySelector('.replay .note');
     function run() {
       fills.forEach(f => { f.style.width = '0'; f.textContent = ''; });
@@ -174,7 +189,7 @@
           fills[j].textContent = lp > 0.25 ? (lp * time[j]).toFixed(1) + 'm' : '';
           if (lp >= 1 && ticks) {
             const sc = ticks.values[gi][j];
-            checks[j].querySelectorAll('span').forEach((k, i) => { if (i < sc) k.style.background = sc === nTicks ? C.tealDeep : (se.color === '#B7C2C4' ? C.faint : se.color); });
+            checks[j].querySelectorAll('span').forEach((k, i) => { if (i < sc) k.style.background = sc === nTicks ? C.done : se.color; });
           }
         });
         if (p < 1) requestAnimationFrame(frame);

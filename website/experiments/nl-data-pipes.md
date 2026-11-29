@@ -6,8 +6,8 @@ summary: >
   Skills that pull context from the FHIR Implementation Guide, build the query
   and enforce guardrails (no DELETE), with MCP for the database layer.
 tags: [FHIR Data Pipes, MCP, Skills]
-byline: Proposal · looking for collaborators
-cover: { from: "#4F3F83", to: "#7262B7", pattern: tiles }
+byline: Looking for collaborators
+cover: { from: "#7262B7", to: "#0C87A7", image: "assets/covers/nl-data-pipes.svg" }
 links:
   - { label: FHIR Data Pipes on GitHub, url: "https://github.com/ohs-foundation/fhir-data-pipes", primary: true }
 ---

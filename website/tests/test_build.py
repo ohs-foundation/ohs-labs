@@ -20,9 +20,10 @@ import build  # noqa: E402
 EXPECTED_SLUGS_IN_ORDER = [
     "fhir-tax",
     "slm-on-device",
+    "ohs-agent-kit",
+    "fhir-pipes-rs",
     "nl-data-pipes",
-    "deploy-data-pipes",
-    "kotlin-fhir-skills",
+    "in-browser-dashboards",
 ]
 
 
@@ -42,7 +43,7 @@ class BuildSiteTests(unittest.TestCase):
             rc = build.main(["--check"])
 
         self.assertEqual(rc, 0)
-        self.assertIn("5 experiments OK", stdout.getvalue())
+        self.assertIn("6 experiments OK", stdout.getvalue())
         self.assertEqual(stderr.getvalue(), "")
 
     def test_full_build_renders_index_assets_and_share_pages(self) -> None:
@@ -56,7 +57,7 @@ class BuildSiteTests(unittest.TestCase):
                 rc = build.main([])
 
             self.assertEqual(rc, 0)
-            self.assertIn("5 experiments OK", stdout.getvalue())
+            self.assertIn("6 experiments OK", stdout.getvalue())
 
             index_path = tmp_dist / "index.html"
             self.assertTrue(index_path.is_file())
@@ -65,9 +66,20 @@ class BuildSiteTests(unittest.TestCase):
             # No unreplaced template or body shortcodes should survive.
             self.assertIsNone(re.search(r"\{\{[^}]+\}\}", index_html))
 
-            # Static assets copied cleanly.
+            # Static assets and all experiment SVG covers copied cleanly.
             for asset in ("site.css", "site.js", "favicon.svg"):
                 self.assertTrue((tmp_dist / "assets" / asset).is_file(), f"missing asset {asset}")
+            for slug in EXPECTED_SLUGS_IN_ORDER:
+                self.assertTrue(
+                    (tmp_dist / "assets" / "covers" / f"{slug}.svg").is_file(),
+                    f"missing cover SVG for {slug}",
+                )
+
+            # Specimen labels and clickable stage steps rendered cleanly.
+            for idx in range(1, len(EXPECTED_SLUGS_IN_ORDER) + 1):
+                self.assertIn(f"EXP-{idx:02d}", index_html)
+            for stage_id in build.STAGE_IDS:
+                self.assertIn(f'data-jump="{stage_id}"', index_html)
 
             # Template file excluded and real experiments built in expected sort order.
             self.assertFalse((tmp_dist / "e" / "_template").exists())
@@ -105,7 +117,7 @@ class ValidationAndBoundaryTests(unittest.TestCase):
     def test_validate_reports_required_fields_and_invalid_values(self) -> None:
         exp = {
             "slug": "Bad_Slug!",
-            "cover": {"pattern": "stripes", "image": "assets/does-not-exist.png"},
+            "cover": {"from": "not-a-hex", "image": "assets/does-not-exist.png"},
             "links": [{"label": "Missing URL"}],
             "charts": [
                 {"id": "bad-type", "type": "pie"},
@@ -121,7 +133,7 @@ class ValidationAndBoundaryTests(unittest.TestCase):
             "'stage' is required",
             "'summary' is required",
             "slug (file name) may use only a-z, 0-9 and -",
-            "cover.pattern must be one of:",
+            "cover.from must be a colour like #07858A",
             "cover.image assets/does-not-exist.png not found",
             "every link needs a label and a url",
             "chart bad-type: type must be one of",

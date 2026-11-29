@@ -2,7 +2,7 @@
 title: The "FHIR Tax" is shrinking
 stage: published
 order: 1
-featured: true
+featured: false
 summary: >
   We had AI coding agents build the same offline-first antenatal care app four
   ways. With the OHS libraries and Agent Skills, five models built a fully
@@ -11,7 +11,7 @@ stat: { value: "10/10", label: working apps with OHS + Skills }
 tags: [Agentic coding, Agent Skills, Kotlin FHIR, Android]
 authors: [Fikri Milano, Jing Tang]
 date: 2026-11-05
-cover: { from: "#07585C", to: "#4F3F83", pattern: bars }
+cover: { from: "#2FC2B5", to: "#7262B7", image: "assets/covers/fhir-tax.svg" }
 video: ""
 links:
   - { label: Read the blog post, url: "https://ohs.foundation/blog/fhir-standards-tax", primary: true }
@@ -27,10 +27,10 @@ charts:
     type: grouped-bars
     groups: [Claude Sonnet 5.5, Gemini 4 Argon, Claude Opus 5.5, Gemini 3.8 Flash, Claude Fable 5.1]
     series:
-      - { name: No FHIR, color: "#B7C2C4" }
+      - { name: No FHIR, color: "#6B7C80" }
       - { name: FHIR without OHS, color: "#0C87A7" }
       - { name: OHS libraries, color: "#7262B7" }
-      - { name: OHS + Skills, color: "#07585C" }
+      - { name: OHS + Skills, color: "#07858A" }
     metrics:
       - id: score
         label: App score

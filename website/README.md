@@ -1,7 +1,7 @@
 # OHS Labs website
 
-The micro-site for OHS Labs: quick AI experiments that could become future
-Open Health Stack features. It lives in the `website/` folder of
+The micro-site for OHS Labs: small experiments extending FHIR and applying AI that
+could become future Open Health Stack features. It lives in the `website/` folder of
 [ohs-labs](https://github.com/ohs-foundation/ohs-labs), next to the
 experiments themselves. Each experiment gets one markdown file in
 `website/experiments/`. Netlify rebuilds the site on every push to `main` that
@@ -15,7 +15,7 @@ All paths below are relative to `website/`.
     `experiments/<your-slug>.md`. The file name becomes the link:
     `/#/<your-slug>`.
 2.  Fill in the front matter (title, stage, summary, links, ...) and write the
-    body. Each `## Eyebrow | Heading` line starts a new white block.
+    body. Each `## Eyebrow | Heading` line starts a new section.
 3.  Check it locally (below), then open a pull request. Netlify posts a deploy
     preview on the PR. If the experiment's code lives in this repo too, link
     its folder from `links:`.
@@ -46,8 +46,9 @@ Plain markdown works too: lists, links, tables, images (put files under
 `assets/<your-slug>/` and link them as `assets/<your-slug>/file.png`).
 
 Set `video:` to a YouTube or Vimeo link, or an `.mp4`/`.webm` under `assets/`,
-to show it at the top of the overlay. Set `cover.image:` to use a picture
-instead of the generated card art.
+to show it at the top of the overlay. Set `cover.image:` to a flat schematic
+SVG diagram under `assets/covers/` (e.g. `assets/covers/<your-slug>.svg`),
+consistent with the diagrams on `docs.ohs.foundation`.
 
 ## Build and preview locally
 

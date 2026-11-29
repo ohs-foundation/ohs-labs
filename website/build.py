@@ -13,7 +13,6 @@ import datetime
 import html
 import json
 import pathlib
-import random
 import re
 import shutil
 import sys
@@ -39,7 +38,6 @@ STAGE_IDS = [s[0] for s in STAGES]
 STAGE_LABEL = {s[0]: s[1] for s in STAGES}
 # Cards show the most mature work first.
 STAGE_RANK = {"graduated": 0, "published": 1, "percolating": 2, "proposal": 3}
-PATTERNS = {"bars", "dots", "tiles"}
 CHART_TYPES = {"grouped-bars", "columns", "race"}
 
 MD_EXT = ["extra", "sane_lists"]
@@ -82,8 +80,9 @@ def validate(e, path):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(e.get("slug", ""))):
         errs.append("slug (file name) may use only a-z, 0-9 and -")
     cover = e.get("cover") or {}
-    if cover.get("pattern") and cover["pattern"] not in PATTERNS:
-        errs.append(f"cover.pattern must be one of: {', '.join(sorted(PATTERNS))}")
+    for k in ("from", "to"):
+        if cover.get(k) and not HEX.fullmatch(str(cover[k])):
+            errs.append(f"cover.{k} must be a colour like #07858A")
     if cover.get("image") and not (ROOT / cover["image"]).exists():
         errs.append(f"cover.image {cover['image']} not found")
     for link in e.get("links") or []:
@@ -108,39 +107,16 @@ def validate(e, path):
 # ---------------------------------------------------------------- rendering
 
 
-def art_svg(seed, a, b, kind, cls="bg"):
-    """Generative cover art: brand gradient plus a light pattern."""
-    rnd = random.Random(seed).random
-    shapes = []
-    if kind == "bars":
-        for i in range(16):
-            h = 30 + rnd() * 120
-            shapes.append(f'<rect x="{20 + i * 26}" y="{220 - h:.0f}" width="16" height="{h:.0f}" rx="5" fill="#fff" opacity="{0.08 + rnd() * 0.22:.2f}"/>')
-    elif kind == "dots":
-        for y in range(8):
-            for x in range(16):
-                o = rnd()
-                if o > 0.35:
-                    shapes.append(f'<circle cx="{20 + x * 28}" cy="{20 + y * 28}" r="{3 + o * 6:.1f}" fill="#fff" opacity="{o * 0.35:.2f}"/>')
-    else:
-        for _ in range(9):
-            s = 30 + rnd() * 70
-            shapes.append(f'<rect x="{rnd() * 420:.0f}" y="{rnd() * 200:.0f}" width="{s:.0f}" height="{s:.0f}" rx="{s * 0.29:.0f}" fill="#fff" opacity="{0.06 + rnd() * 0.18:.2f}" transform="rotate({rnd() * 30 - 15:.0f})"/>')
-    gid = f"g{seed}"
-    return (
-        f'<svg viewBox="0 0 460 240" preserveAspectRatio="xMidYMid slice" class="{cls}" aria-hidden="true">'
-        f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{esc(a)}"/><stop offset="1" stop-color="{esc(b)}"/></linearGradient>'
-        f'<linearGradient id="v{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>'
-        f'<rect width="460" height="240" fill="url(#{gid})"/>{"".join(shapes)}<rect width="460" height="240" fill="url(#v{gid})"/></svg>'
-    )
+HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
-def cover_html(e, seed):
+def media_style(e):
+    """Two brand colours for the soft glow behind a card's headline number."""
     c = e.get("cover") or {}
-    out = art_svg(seed, c.get("from", "#07585C"), c.get("to", "#4F3F83"), c.get("pattern", "tiles"))
-    if c.get("image"):
-        out += f'<img class="cover" src="{esc(c["image"])}" alt="" loading="lazy"/>'
-    return out
+    a = c.get("from") if HEX.fullmatch(str(c.get("from", ""))) else "#07858A"
+    b = c.get("to") if HEX.fullmatch(str(c.get("to", ""))) else "#7262B7"
+    return f"--a:{a};--b:{b}"
+
 
 
 def byline(e):
@@ -198,25 +174,32 @@ def body_html(e):
         if not title:
             eyebrow, title = "", eyebrow
         out.append(
-            '<div class="block">'
-            + (f'<div class="eyebrow">{esc(eyebrow.strip())}</div>' if eyebrow.strip() else "")
-            + f"<h3>{md_inline(title.strip())}</h3>{render(text)}</div>"
+            f'<div class="block"><div class="label">{esc(eyebrow.strip())}</div>'
+            f'<div class="block-main"><h3>{md_inline(title.strip())}</h3>{render(text)}</div></div>'
         )
     return "\n".join(out)
 
 
-def card_html(e, seed):
-    stat = e.get("stat") or {"value": STAGE_LABEL[e["stage"]], "label": "help shape it" if e["stage"] == "proposal" else ""}
-    tags = "".join(f'<span class="tag">{esc(t)}</span>' for t in e.get("tags") or [])
-    cta = "See the proposal" if e["stage"] == "proposal" else "See what we did"
+def card_html(e, idx=None):
+    stat = e.get("stat")
+    img = (e.get("cover") or {}).get("image")
+    if img:
+        stat_html = ""
+    elif stat:
+        stat_html = f'<div class="stat"><b>{esc(stat.get("value"))}</b><span>{esc(stat.get("label", ""))}</span></div>'
+    else:
+        quiet = "Up for grabs" if e["stage"] == "proposal" else STAGE_LABEL[e["stage"]]
+        stat_html = f'<div class="stat quiet"><b>{quiet}</b></div>'
+    img_html = f'<img class="cover" src="{esc(img)}" alt="" loading="lazy"/>' if img else ""
+    stat_line = f'\n          <div class="card-stat"><b>{esc(stat.get("value"))}</b> {esc(stat.get("label", ""))}</div>' if stat else ""
+    exp_tag = f'<span class="exp-id">EXP-{idx:02d}</span>' if idx is not None else ""
     return f"""      <a class="card{' featured' if e.get('featured') else ''}" href="#/{e['slug']}" data-id="{e['slug']}" data-s="{e['stage']}">
-        <div class="card-art">{cover_html(e, seed)}<div class="stat"><b>{esc(stat.get('value'))}</b><span>{esc(stat.get('label', ''))}</span></div></div>
+        <div class="card-media{' has-img' if img else ''}" style="{media_style(e)}">{img_html}{stat_html}</div>
         <div class="card-body">
-          <div class="card-meta"><span class="badge st-{e['stage']}">{STAGE_LABEL[e['stage']]}</span><span class="mono" style="font-size:11px;color:var(--muted)">OHS Labs</span></div>
+          <div class="card-meta"><span class="stage st-{e['stage']}">{STAGE_LABEL[e['stage']]}</span>{exp_tag}</div>
           <h3>{esc(e['title'])}</h3>
-          <p>{esc(e['summary'])}</p>
-          <div class="tags">{tags}</div>
-          <div class="card-cta">{cta} <span class="arr">→</span></div>
+          <p>{esc(e['summary'])}</p>{stat_line}
+          <div class="card-foot"><span class="label">{esc(byline(e))}</span><span class="arrow" aria-hidden="true">→</span></div>
         </div>
       </a>"""
 
@@ -258,18 +241,17 @@ def main(argv):
     filters = ['        <button class="chip active" data-f="all">All<span class="count">%d</span></button>' % len(exps)]
     filters += [f'        <button class="chip" data-f="{s}">{STAGE_LABEL[s]}<span class="count">{counts[s]}</span></button>' for s in STAGE_IDS]
     steps = [
-        f'      <div class="step"><div class="n">0{i + 1} · {label.upper()}</div><h4>{label}</h4><p>{esc(desc)}</p><span class="badge st-{sid}">{counts[sid]} now</span></div>'
+        f'      <a class="step" href="#experiments" data-jump="{sid}"><div class="step-top"><span class="n">0{i + 1}</span><span class="stage st-{sid}">{label}</span></div><p>{esc(desc)}</p><div class="count">{counts[sid]} now →</div></a>'
         for i, (sid, label, desc) in enumerate(STAGES)
     ]
     cards, bodies, data = [], [], {"stages": [{"id": s, "label": l, "desc": d} for s, l, d in STAGES], "experiments": []}
     for i, e in enumerate(exps):
-        seed = 11 + 12 * i
-        cards.append(card_html(e, seed))
+        cards.append(card_html(e, i + 1))
         bodies.append(f'<template id="body-{e["slug"]}">{video_html(e.get("video"))}{body_html(e)}</template>')
         inv = e.get("involve") or {}
         data["experiments"].append({
             "slug": e["slug"], "title": e["title"], "stage": e["stage"], "summary": e["summary"],
-            "byline": byline(e), "links": e.get("links") or [],
+            "byline": byline(e), "style": media_style(e), "links": e.get("links") or [],
             "charts": [chart_data(c) for c in e.get("charts") or []],
             "involve": {"title": inv.get("title", ""), "text": inv.get("text", "")},
         })
@@ -293,11 +275,14 @@ def main(argv):
     for e in exps:
         d = DIST / "e" / e["slug"]
         d.mkdir(parents=True)
+        img = (e.get("cover") or {}).get("image")
+        is_raster = bool(img and img.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
+        og_img = f'\n<meta property="og:image" content="../../{esc(img)}"/>' if is_raster else ""
         (d / "index.html").write_text(
             f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
 <title>{esc(e['title'])} — OHS Labs</title>
 <meta property="og:title" content="{esc(e['title'])} — OHS Labs"/>
-<meta property="og:description" content="{esc(e['summary'])}"/>
+<meta property="og:description" content="{esc(e['summary'])}"/>{og_img}
 <meta name="description" content="{esc(e['summary'])}"/>
 <meta http-equiv="refresh" content="0; url=../../#/{e['slug']}"/>
 <link rel="canonical" href="../../#/{e['slug']}"/></head>
