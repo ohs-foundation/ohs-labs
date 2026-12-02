@@ -26,6 +26,7 @@ ASSETS = ROOT / "assets"
 TEMPLATE = ROOT / "templates" / "index.html"
 DIST = ROOT / "dist"
 REPO_URL = "https://github.com/ohs-foundation/ohs-labs"
+FOUNDATION_URL = "https://ohs.foundation"
 
 # Stage id, label, what it means. The order is the lifecycle order.
 STAGES = [
@@ -260,7 +261,8 @@ def main(argv):
     version = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S")
     for key, val in {
         "FILTERS": "\n".join(filters), "CARDS": "\n".join(cards), "STEPS": "\n".join(steps),
-        "BODIES": "\n".join(bodies), "COUNT": str(len(exps)), "REPO_URL": REPO_URL, "VERSION": version,
+        "BODIES": "\n".join(bodies), "COUNT": str(len(exps)), "REPO_URL": REPO_URL,
+        "FOUNDATION_URL": FOUNDATION_URL, "VERSION": version,
         "DATA": json.dumps(data, ensure_ascii=False, default=str).replace("</", "<\\/"),
     }.items():
         page = page.replace("{{" + key + "}}", val)

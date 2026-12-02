@@ -100,6 +100,33 @@ class BuildSiteTests(unittest.TestCase):
                 EXPECTED_SLUGS_IN_ORDER,
             )
 
+    def test_topbar_links_back_to_ohs_foundation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_dist = pathlib.Path(tmpdir) / "dist"
+            stdout = io.StringIO()
+            with (
+                mock.patch.object(build, "DIST", tmp_dist),
+                contextlib.redirect_stdout(stdout),
+            ):
+                rc = build.main([])
+
+            self.assertEqual(rc, 0)
+            index_html = (tmp_dist / "index.html").read_text(encoding="utf-8")
+            header_match = re.search(r'<header class="topbar">.*?</header>', index_html, re.S)
+            self.assertIsNotNone(header_match)
+            header_html = header_match.group(0)
+
+            desktop_nav_match = re.search(r'<nav class="nav"[^>]*>.*?</nav>', header_html, re.S)
+            self.assertIsNotNone(desktop_nav_match)
+            self.assertRegex(
+                desktop_nav_match.group(0),
+                r'<a class="nav-foundation" href="https://ohs\.foundation" target="_blank" rel="noopener"[^>]*>OHS Foundation\b',
+            )
+            self.assertRegex(
+                header_html,
+                r'<a class="nav-foundation-mobile" href="https://ohs\.foundation" target="_blank" rel="noopener"[^>]*>OHS Foundation\b',
+            )
+
 
 class ValidationAndBoundaryTests(unittest.TestCase):
     """Boundary conditions, malformed inputs, and validation failures."""
